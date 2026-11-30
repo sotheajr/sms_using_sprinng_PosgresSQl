@@ -17,3 +17,10 @@ frontend/*.tsbuildinfo
 *.iml
 .DS_Store
 Thumbs.db
+
+# Temporary, Tests & Scratch
+scratch/
+browser_evidence/
+*.xlsx
+test_*.ps1
+
