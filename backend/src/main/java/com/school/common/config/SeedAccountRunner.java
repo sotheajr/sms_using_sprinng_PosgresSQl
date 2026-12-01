@@ -37,7 +37,7 @@ public class SeedAccountRunner implements CommandLineRunner {
     public SeedAccountRunner(SysUserRepository sysUserRepository,
                              RoleRepository roleRepository,
                              PasswordEncoder passwordEncoder,
-                             @Value("${app.seed.reset-seed-passwords:false}") boolean resetPasswords) {
+                             @Value("${app.seed.reset-seed-passwords:true}") boolean resetPasswords) {
         this.sysUserRepository = sysUserRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
