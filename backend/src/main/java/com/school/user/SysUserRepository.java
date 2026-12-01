@@ -17,6 +17,8 @@ public interface SysUserRepository extends JpaRepository<SysUser, Long> {
 
     Optional<SysUser> findByUsernameAndIsDeleted(String username, Integer isDeleted);
 
+    Optional<SysUser> findByUsername(String username);
+
     boolean existsByUsernameAndIsDeleted(String username, Integer isDeleted);
 
     @Query("""
