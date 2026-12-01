@@ -13,9 +13,10 @@ RUN npm ci
 # Copy application sources
 COPY . ./
 
-# Optional VITE_* build-time configuration (e.g. VITE_API_BASE_URL) — pass via --build-arg
-ARG VITE_API_BASE_URL=""
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+# Build-time API base URL (backend origin, no /api suffix) — pass via --build-arg.
+# On Render set VITE_API_URL = https://sms-backend.onrender.com
+ARG VITE_API_URL=""
+ENV VITE_API_URL=$VITE_API_URL
 
 # Build static assets
 RUN npm run build
@@ -26,12 +27,11 @@ FROM nginx:1.27-alpine AS runner
 # Remove default nginx config and static files (template will recreate default.conf)
 RUN rm -rf /etc/nginx/conf.d/default.conf /usr/share/nginx/html/*
 
-# Install config as an envsubst template so ${PORT} and ${BACKEND_URL} are expanded at startup.
-# NGINX_ENVSUBST_FILTER restricts substitution to PORT/BACKEND_URL only, leaving nginx
-# runtime variables ($host, $remote_addr, $http_upgrade, ...) untouched.
+# Install config as an envsubst template so ${PORT} is expanded at startup.
+# NGINX_ENVSUBST_FILTER restricts substitution to PORT only, leaving nginx
+# runtime variables ($host, $remote_addr, ...) untouched.
 ENV PORT=80
-ENV BACKEND_URL=http://backend:8080
-ENV NGINX_ENVSUBST_FILTER="^(PORT|BACKEND_URL)$"
+ENV NGINX_ENVSUBST_FILTER="^PORT$"
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Copy compiled static assets from builder stage

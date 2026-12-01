@@ -1,7 +1,28 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { ApiResponse, AuthResponse } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+// Full backend origin, e.g. https://sms-backend.onrender.com (no /api suffix).
+// VITE_API_BASE_URL is kept as a legacy fallback.
+const RAW_API_URL: string =
+  import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '';
+
+function resolveBaseUrl(): string {
+  const trimmed = RAW_API_URL.trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    if (import.meta.env.PROD) {
+      console.error(
+        '[SMS] VITE_API_URL is not set at build time. API calls will hit the ' +
+          'frontend origin and fail with 404. Set VITE_API_URL on Render ' +
+          '(e.g. https://sms-backend.onrender.com) and rebuild.'
+      );
+    }
+    return '/api';
+  }
+  // Append /api exactly once (backend endpoints are served under /api).
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE_URL = resolveBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
