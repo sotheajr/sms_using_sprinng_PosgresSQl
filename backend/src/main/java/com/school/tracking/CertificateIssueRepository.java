@@ -27,6 +27,6 @@ public interface CertificateIssueRepository extends JpaRepository<CertificateIss
 
     long countByIsDeleted(Integer isDeleted);
 
-    @Query(value = "SELECT seq_cert_serial.NEXTVAL FROM DUAL", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_cert_serial')", nativeQuery = true)
     Long getNextSerialVal();
 }

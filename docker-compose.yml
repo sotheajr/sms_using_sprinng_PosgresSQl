@@ -1,24 +1,23 @@
 version: '3.8'
 
 services:
-  oracle-db:
-    image: gvenzl/oracle-free:latest
-    container_name: sms-oracle-db
+  postgres-db:
+    image: postgres:16
+    container_name: sms-postgres-db
     ports:
-      - "1521:1521"
+      - "5432:5432"
     environment:
-      - ORACLE_PASSWORD=${DB_PASSWORD:-sms_password}
-      - APP_USER=${DB_USERNAME:-sms_user}
-      - APP_USER_PASSWORD=${DB_PASSWORD:-sms_password}
-      - ORACLE_DATABASE=FREEPDB1
+      - POSTGRES_USER=${DB_USERNAME:-sms_user}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-sms_password}
+      - POSTGRES_DB=${DB_NAME:-sms_db}
     volumes:
-      - oracle_data:/opt/oracle/oradata
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "healthcheck.sh"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-sms_user} -d ${DB_NAME:-sms_db}"]
       interval: 15s
       timeout: 10s
       retries: 10
-      start_period: 60s
+      start_period: 30s
     networks:
       - sms-network
 
@@ -31,22 +30,23 @@ services:
       - "8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-      - DB_HOST=oracle-db
-      - DB_PORT=1521
-      - DB_SERVICE=FREEPDB1
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-sms_db}
+      - DB_SSLMODE=prefer
       - DB_USERNAME=${DB_USERNAME:-sms_user}
       - DB_PASSWORD=${DB_PASSWORD:-sms_password}
       - JWT_SECRET=${JWT_SECRET:-9a82b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2}
       - JWT_EXPIRATION_MS=${JWT_EXPIRATION_MS:-86400000}
       - JWT_REFRESH_EXPIRATION_MS=${JWT_REFRESH_EXPIRATION_MS:-604800000}
     depends_on:
-      oracle-db:
+      postgres-db:
         condition: service_healthy
     networks:
       - sms-network
 
 volumes:
-  oracle_data:
+  postgres_data:
 
 networks:
   sms-network:

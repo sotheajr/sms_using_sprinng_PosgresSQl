@@ -29,7 +29,7 @@ public interface PosSaleRepository extends JpaRepository<PosSale, Long> {
                                            @Param("start") LocalDateTime start,
                                            @Param("end") LocalDateTime end);
 
-    @Query(value = "SELECT seq_pos_sale_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_pos_sale_no')", nativeQuery = true)
     Long getNextSaleSeq();
 
     @Query("SELECT COUNT(s) FROM PosSale s WHERE s.branchId = :branchId AND s.isDeleted = 0 AND s.createdAt >= :todayStart")

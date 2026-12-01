@@ -111,7 +111,7 @@ public class DeveloperService {
         long start = System.currentTimeMillis();
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT 1 FROM DUAL")) {
+             ResultSet rs = stmt.executeQuery("SELECT 1")) {
 
             long latency = System.currentTimeMillis() - start;
             dto.setDbLatencyMs(latency);
@@ -131,7 +131,7 @@ public class DeveloperService {
             log.error("Database health check error: {}", e.getMessage());
             dto.setDbStatus("DISCONNECTED: " + e.getMessage());
             dto.setDbLatencyMs(-1L);
-            dto.setDbVersion("Oracle 23ai (Error reading)");
+            dto.setDbVersion("PostgreSQL (Error reading)");
         }
 
         return dto;

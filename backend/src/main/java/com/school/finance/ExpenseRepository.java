@@ -21,7 +21,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
                                      @Param("start") LocalDate start,
                                      @Param("end") LocalDate end);
 
-    @Query(value = "SELECT seq_expense_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_expense_no')", nativeQuery = true)
     Long getNextExpenseSeq();
 
     @Query("SELECT COUNT(e) FROM Expense e WHERE e.branchId = :branchId AND e.isDeleted = 0 AND e.expenseDate >= :monthStart AND e.expenseDate <= :monthEnd")

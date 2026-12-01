@@ -112,6 +112,9 @@ public class UserService {
         user.setRoles(roles);
 
         SysUser saved = sysUserRepository.save(user);
+        auditLogService.record("CREATE", "SYS_USER", String.valueOf(saved.getId()),
+                "បង្កើតគណនីអ្នកប្រើប្រាស់ថ្មី: " + saved.getUsername(), null,
+                saved.getUsername(), performedBy, clientIp, saved.getBranchId());
         return UserDto.fromEntity(saved);
     }
 
@@ -120,6 +123,8 @@ public class UserService {
         SysUser user = sysUserRepository.findById(id)
             .filter(u -> u.getIsDeleted() == 0)
             .orElseThrow(() -> new ResourceNotFoundException("អ្នកប្រើប្រាស់", String.valueOf(id)));
+
+        String oldUsername = user.getUsername();
 
         user.setFullNameKh(request.getFullNameKh().trim());
         user.setFullNameEn(request.getFullNameEn() != null ? request.getFullNameEn().trim() : null);
@@ -139,6 +144,9 @@ public class UserService {
         user.setRoles(roles);
 
         SysUser updated = sysUserRepository.save(user);
+        auditLogService.record("UPDATE", "SYS_USER", String.valueOf(updated.getId()),
+                "កែប្រែព័ត៌មានគណនី: " + updated.getUsername(), oldUsername, updated.getUsername(),
+                performedBy, clientIp, updated.getBranchId());
         return UserDto.fromEntity(updated);
     }
 
@@ -152,6 +160,10 @@ public class UserService {
         user.setIsActive(newStatus);
         user.setUpdatedBy(performedBy);
         SysUser updated = sysUserRepository.save(user);
+        String action = newStatus == 1 ? "ACTIVATE" : "DEACTIVATE";
+        auditLogService.record(action, "SYS_USER", String.valueOf(updated.getId()),
+                "កែប្រែស្ថាមត្តិគណនី: " + updated.getUsername(), null,
+                String.valueOf(newStatus), performedBy, clientIp, updated.getBranchId());
 
         return UserDto.fromEntity(updated);
     }
@@ -196,6 +208,9 @@ public class UserService {
         user.setIsDeleted(1);
         user.setUpdatedBy(performedBy);
         sysUserRepository.save(user);
+        auditLogService.record("DELETE", "SYS_USER", String.valueOf(id),
+                "លុបគណនីអ្នកប្រើប្រាស់: " + user.getUsername(), null,
+                String.valueOf(user.getIsDeleted()), performedBy, clientIp, user.getBranchId());
     }
 
     @Transactional(readOnly = true)

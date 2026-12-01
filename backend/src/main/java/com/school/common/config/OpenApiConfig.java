@@ -22,7 +22,7 @@ public class OpenApiConfig {
         return new OpenAPI()
             .info(new Info()
                 .title("ប្រព័ន្ធគ្រប់គ្រងសាលារៀន (School Management System - SMS) API")
-                .description("ឯកសារជំនួយ API សម្រាប់ប្រព័ន្ធគ្រប់គ្រងសាលារៀន ជាមួយសុវត្ថិភាព JWT និង Oracle Database")
+                .description("ឯកសារជំនួយ API សម្រាប់ប្រព័ន្ធគ្រប់គ្រងសាលារៀន ជាមួយសុវត្ថិភាព JWT និង PostgreSQL Database")
                 .version("1.0.0")
                 .contact(new Contact().name("ក្រុមការងារបច្ចេកវិទ្យា SMS").email("support@school.com")))
             .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))

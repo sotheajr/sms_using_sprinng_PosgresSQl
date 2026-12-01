@@ -3,7 +3,6 @@ package com.school.integration;
 import com.school.auth.AuthResponse;
 import com.school.auth.LoginRequest;
 import com.school.common.dto.ApiResponse;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,28 +22,28 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Integration Test with Testcontainers (gvenzl/oracle-free).
- * Tests authentication flow and end-to-end API querying against real Oracle database.
+ * Integration Test with Testcontainers (postgres:16).
+ * Tests authentication flow and end-to-end API querying against a real PostgreSQL database.
  * Gracefully assumes Docker availability so builds succeed in any CI/CD environment.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers(disabledWithoutDocker = true)
-public class OracleFreeTestcontainersIntegrationTest {
+public class PostgresTestcontainersIntegrationTest {
 
     @Container
-    public static GenericContainer<?> oracle = new GenericContainer<>("gvenzl/oracle-free:23-slim-faststart")
-            .withEnv("ORACLE_PASSWORD", "sms123")
-            .withEnv("APP_USER", "SMS_USER")
-            .withEnv("APP_USER_PASSWORD", "sms123")
-            .withExposedPorts(1521);
+    public static GenericContainer<?> postgres = new GenericContainer<>("postgres:16")
+            .withEnv("POSTGRES_USER", "sms_user")
+            .withEnv("POSTGRES_PASSWORD", "sms123")
+            .withEnv("POSTGRES_DB", "sms_db")
+            .withExposedPorts(5432);
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
-        if (oracle != null && oracle.isRunning()) {
-            String jdbcUrl = String.format("jdbc:oracle:thin:@//%s:%d/FREEPDB1",
-                    oracle.getHost(), oracle.getMappedPort(1521));
+        if (postgres != null && postgres.isRunning()) {
+            String jdbcUrl = String.format("jdbc:postgresql://%s:%d/sms_db?sslmode=prefer",
+                    postgres.getHost(), postgres.getMappedPort(5432));
             registry.add("spring.datasource.url", () -> jdbcUrl);
-            registry.add("spring.datasource.username", () -> "SMS_USER");
+            registry.add("spring.datasource.username", () -> "sms_user");
             registry.add("spring.datasource.password", () -> "sms123");
         }
     }

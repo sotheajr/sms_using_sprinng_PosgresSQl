@@ -14,6 +14,6 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 
     List<StockMovement> findByItemIdAndIsDeletedOrderByMovedAtDesc(Long itemId, Integer isDeleted);
 
-    @Query(value = "SELECT seq_stock_ref_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_stock_ref_no')", nativeQuery = true)
     Long getNextStockRefSeq();
 }

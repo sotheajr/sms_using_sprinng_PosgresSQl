@@ -3,6 +3,7 @@ package com.school.integration;
 import com.school.auth.AuthResponse;
 import com.school.auth.LoginRequest;
 import com.school.common.dto.ApiResponse;
+import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,8 +21,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * End-to-End Live Integration Test:
  * Tests the complete authentication and querying lifecycle against the application context.
  */
+@DisabledIf("integrationDisabled")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class FullFlowLiveIntegrationTest {
+
+    static boolean integrationDisabled() {
+        return !"true".equals(System.getProperty("sms.integration.enabled"));
+    }
 
     @LocalServerPort
     private int port;

@@ -7,9 +7,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.school.auth.AuthResponse;
 import com.school.auth.LoginRequest;
 import com.school.common.security.UserPrincipal;
-import com.school.user.SysUser;
 import com.school.user.SysUserRepository;
-import com.school.user.UserDto;
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -134,158 +132,9 @@ public class CentralAuditAspect {
         );
     }
 
-    // =========================================================================
-    // 3. USER MANAGEMENT: CREATE USER
-    // =========================================================================
-    @Around("execution(* com.school.user.UserService.createUser(..))")
-    public Object auditCreateUser(ProceedingJoinPoint pjp) throws Throwable {
-        Object result = pjp.proceed();
-        if (result instanceof UserDto userDto) {
-            String newJson = toJson(userDto);
-            auditLogService.recordDirect(
-                    userDto.getId(),
-                    getCurrentUsername(),
-                    "CREATE",
-                    "SYS_USER",
-                    String.valueOf(userDto.getId()),
-                    "បង្កើតគណនីអ្នកប្រើប្រាស់ថ្មី: " + userDto.getUsername() + " (" + userDto.getFullNameKh() + ")",
-                    null,
-                    newJson,
-                    getCurrentClientIp(),
-                    getCurrentUserAgent(),
-                    userDto.getBranchId()
-            );
-        }
-        return result;
-    }
 
-    // =========================================================================
-    // 4. USER MANAGEMENT: UPDATE USER
-    // =========================================================================
-    @Around("execution(* com.school.user.UserService.updateUser(..))")
-    public Object auditUpdateUser(ProceedingJoinPoint pjp) throws Throwable {
-        Object[] args = pjp.getArgs();
-        Long userId = args.length > 0 && args[0] instanceof Long ? (Long) args[0] : null;
 
-        // Capture previous state
-        String oldJson = null;
-        if (userId != null) {
-            try {
-                SysUser oldUser = sysUserRepository.findById(userId).orElse(null);
-                if (oldUser != null) {
-                    oldJson = toJson(UserDto.fromEntity(oldUser));
-                }
-            } catch (Exception e) {
-                log.warn("Failed to capture old user state for audit: {}", e.getMessage());
-            }
-        }
 
-        Object result = pjp.proceed();
-
-        if (result instanceof UserDto newDto) {
-            String newJson = toJson(newDto);
-            auditLogService.recordDirect(
-                    newDto.getId(),
-                    getCurrentUsername(),
-                    "UPDATE",
-                    "SYS_USER",
-                    String.valueOf(newDto.getId()),
-                    "កែប្រែព័ត៌មានគណនី: " + newDto.getUsername() + " (" + newDto.getFullNameKh() + ")",
-                    oldJson,
-                    newJson,
-                    getCurrentClientIp(),
-                    getCurrentUserAgent(),
-                    newDto.getBranchId()
-            );
-        }
-        return result;
-    }
-
-    // =========================================================================
-    // 5. USER MANAGEMENT: DELETE USER
-    // =========================================================================
-    @Around("execution(* com.school.user.UserService.deleteUser(..))")
-    public Object auditDeleteUser(ProceedingJoinPoint pjp) throws Throwable {
-        Object[] args = pjp.getArgs();
-        Long userId = args.length > 0 && args[0] instanceof Long ? (Long) args[0] : null;
-
-        String oldJson = null;
-        String username = "ID:" + userId;
-        Long branchId = 1L;
-        if (userId != null) {
-            try {
-                SysUser oldUser = sysUserRepository.findById(userId).orElse(null);
-                if (oldUser != null) {
-                    username = oldUser.getUsername();
-                    branchId = oldUser.getBranchId();
-                    oldJson = toJson(UserDto.fromEntity(oldUser));
-                }
-            } catch (Exception e) {
-                log.warn("Failed to capture deleted user state: {}", e.getMessage());
-            }
-        }
-
-        Object result = pjp.proceed();
-
-        auditLogService.recordDirect(
-                userId,
-                getCurrentUsername(),
-                "DELETE",
-                "SYS_USER",
-                String.valueOf(userId),
-                "លុបគណនីអ្នកប្រើប្រាស់: " + username,
-                oldJson,
-                null,
-                getCurrentClientIp(),
-                getCurrentUserAgent(),
-                branchId
-        );
-        return result;
-    }
-
-    // =========================================================================
-    // 6. USER MANAGEMENT: TOGGLE USER STATUS
-    // =========================================================================
-    @Around("execution(* com.school.user.UserService.toggleUserStatus(..))")
-    public Object auditToggleUserStatus(ProceedingJoinPoint pjp) throws Throwable {
-        Object[] args = pjp.getArgs();
-        Long userId = args.length > 0 && args[0] instanceof Long ? (Long) args[0] : null;
-
-        String oldJson = null;
-        if (userId != null) {
-            try {
-                SysUser oldUser = sysUserRepository.findById(userId).orElse(null);
-                if (oldUser != null) {
-                    oldJson = toJson(UserDto.fromEntity(oldUser));
-                }
-            } catch (Exception e) {
-                log.warn("Failed to capture user state before toggle: {}", e.getMessage());
-            }
-        }
-
-        Object result = pjp.proceed();
-
-        if (result instanceof UserDto newDto) {
-            String newJson = toJson(newDto);
-            String action = (newDto.getIsActive() != null && newDto.getIsActive() == 1) ? "UPDATE" : "UPDATE";
-            String detail = (newDto.getIsActive() != null && newDto.getIsActive() == 1 ? "បើកដំណើរការ" : "ផ្អាកដំណើរការ")
-                    + " គណនី " + newDto.getUsername();
-            auditLogService.recordDirect(
-                    newDto.getId(),
-                    getCurrentUsername(),
-                    action,
-                    "SYS_USER",
-                    String.valueOf(newDto.getId()),
-                    detail,
-                    oldJson,
-                    newJson,
-                    getCurrentClientIp(),
-                    getCurrentUserAgent(),
-                    newDto.getBranchId()
-            );
-        }
-        return result;
-    }
 
     // =========================================================================
     // 7. GENERIC @Audited ANNOTATION INTERCEPTOR

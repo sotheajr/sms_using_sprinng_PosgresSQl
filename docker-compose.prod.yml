@@ -2,23 +2,22 @@ version: '3.8'
 
 services:
   # =========================================================================
-  # 1. Oracle 23ai Database Service (Persistent storage via Docker volume)
+  # 1. PostgreSQL 16 Database Service (Persistent storage via Docker volume)
   # =========================================================================
-  oracle-db:
-    image: gvenzl/oracle-free:23-slim-faststart
-    container_name: sms-oracle-db
+  postgres-db:
+    image: postgres:16
+    container_name: sms-postgres-db
     restart: always
     environment:
-      ORACLE_PASSWORD: ${DB_PASSWORD:-sms123}
-      APP_USER: ${DB_USERNAME:-SMS_USER}
-      APP_USER_PASSWORD: ${DB_PASSWORD:-sms123}
+      POSTGRES_USER: ${DB_USERNAME:-SMS_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sms123}
+      POSTGRES_DB: ${DB_NAME:-sms_db}
     ports:
-      - "${DB_PORT:-1521}:1521"
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - oracle_data:/opt/oracle/oradata
-      - ./scripts/oracle-init:/container-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "healthcheck.sh"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-SMS_USER} -d ${DB_NAME:-sms_db}"]
       interval: 15s
       timeout: 10s
       retries: 15
@@ -36,10 +35,10 @@ services:
     container_name: sms-backend
     restart: always
     depends_on:
-      oracle-db:
+      postgres-db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@oracle-db:1521/FREEPDB1
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/${DB_NAME:-sms_db}?sslmode=prefer
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-SMS_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-sms123}
       APP_JWT_SECRET: ${JWT_SECRET:-9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b}
@@ -84,8 +83,8 @@ services:
 # Volumes & Networks
 # =========================================================================
 volumes:
-  oracle_data:
-    name: sms_oracle_data
+  postgres_data:
+    name: sms_postgres_data
   backend_uploads:
     name: sms_backend_uploads
 

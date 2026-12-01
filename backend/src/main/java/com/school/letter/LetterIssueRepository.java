@@ -21,6 +21,6 @@ public interface LetterIssueRepository extends JpaRepository<LetterIssue, Long> 
 
     long countByBranchIdAndIsDeleted(Long branchId, Integer isDeleted);
 
-    @Query(value = "SELECT seq_letter_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_letter_no')", nativeQuery = true)
     Long getNextLetterNoSeq();
 }

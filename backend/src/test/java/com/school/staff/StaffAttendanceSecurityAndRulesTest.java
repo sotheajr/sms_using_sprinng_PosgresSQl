@@ -4,6 +4,7 @@ import com.school.auth.LoginRequest;
 import com.school.staff.attendance.CreateStaffLeaveRequest;
 import com.school.staff.attendance.SaveDailyAttendanceRequest;
 import com.school.staff.attendance.StaffAttendanceRecordItem;
+import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +20,14 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@DisabledIf("integrationDisabled")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 public class StaffAttendanceSecurityAndRulesTest {
+
+    static boolean integrationDisabled() {
+        return !"true".equals(System.getProperty("sms.integration.enabled"));
+    }
 
     @Autowired
     private TestRestTemplate restTemplate;

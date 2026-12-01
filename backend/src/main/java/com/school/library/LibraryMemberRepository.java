@@ -19,7 +19,7 @@ public interface LibraryMemberRepository extends JpaRepository<LibraryMember, Lo
 
     Optional<LibraryMember> findByStaffIdAndIsDeleted(Long staffId, Integer isDeleted);
 
-    @Query(value = "SELECT seq_lib_member_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_lib_member_no')", nativeQuery = true)
     Long getNextMemberNoSeq();
 
     long countByBranchIdAndStatusAndIsDeleted(Long branchId, String status, Integer isDeleted);

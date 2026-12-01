@@ -38,7 +38,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
     List<Invoice> findByStatusInAndIsDeleted(List<String> statuses, Integer isDeleted);
 
-    @Query(value = "SELECT seq_invoice_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_invoice_no')", nativeQuery = true)
     Long getNextInvoiceSeq();
 
     long countByIsDeleted(Integer isDeleted);

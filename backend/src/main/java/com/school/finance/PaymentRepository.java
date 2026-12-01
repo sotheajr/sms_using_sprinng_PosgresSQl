@@ -24,7 +24,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query("SELECT p FROM Payment p WHERE p.isDeleted = 0 AND p.paidAt >= :start AND p.paidAt <= :end ORDER BY p.paidAt ASC")
     List<Payment> findPaymentsBetween(@Param("start") java.time.LocalDateTime start, @Param("end") java.time.LocalDateTime end);
 
-    @Query(value = "SELECT seq_receipt_no.NEXTVAL FROM dual", nativeQuery = true)
+    @Query(value = "SELECT nextval('seq_receipt_no')", nativeQuery = true)
     Long getNextReceiptSeq();
 
     long countByIsDeleted(Integer isDeleted);
