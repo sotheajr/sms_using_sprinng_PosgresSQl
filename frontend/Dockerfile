@@ -26,11 +26,12 @@ FROM nginx:1.27-alpine AS runner
 # Remove default nginx config and static files (template will recreate default.conf)
 RUN rm -rf /etc/nginx/conf.d/default.conf /usr/share/nginx/html/*
 
-# Install config as an envsubst template so ${PORT} is expanded at startup.
-# NGINX_ENVSUBST_FILTER restricts substitution to PORT only, leaving nginx
+# Install config as an envsubst template so ${PORT} and ${BACKEND_URL} are expanded at startup.
+# NGINX_ENVSUBST_FILTER restricts substitution to PORT/BACKEND_URL only, leaving nginx
 # runtime variables ($host, $remote_addr, $http_upgrade, ...) untouched.
 ENV PORT=80
-ENV NGINX_ENVSUBST_FILTER="^PORT$"
+ENV BACKEND_URL=http://backend:8080
+ENV NGINX_ENVSUBST_FILTER="^(PORT|BACKEND_URL)$"
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Copy compiled static assets from builder stage
