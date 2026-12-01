@@ -10,8 +10,14 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Copy application sources and build static assets
+# Copy application sources
 COPY . ./
+
+# Optional VITE_* build-time configuration (e.g. VITE_API_BASE_URL) — pass via --build-arg
+ARG VITE_API_BASE_URL=""
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+
+# Build static assets
 RUN npm run build
 
 # Stage 2: Serve static files with production Nginx Alpine
