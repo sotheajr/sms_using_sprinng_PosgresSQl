@@ -35,12 +35,13 @@ USER appuser
 # Expose HTTP port
 EXPOSE 8080
 
-# Environment variables defaults
-ENV JAVA_OPTS="-Xms256m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Phnom_Penh"
+# Environment variables defaults (tuned for Render free tier / 512MB RAM)
+ENV JAVA_OPTS="-Xms128m -Xmx300m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Phnom_Penh"
 ENV FILE_UPLOAD_DIR="/app/uploads"
 
-# Health check
-HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/v3/api-docs || exit 1
+# Health check (honors Render's dynamic PORT, falls back to 8080)
+HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT:-8080}/v3/api-docs || exit 1
 
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+# Bind to Render's injected PORT (fallback 8080) and start the app
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dserver.port=${PORT:-8080} -jar /app/app.jar"]
